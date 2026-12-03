@@ -1,0 +1,14 @@
+{
+  "lifecycle": {
+    "rule": [
+      {
+        "action": {"type": "Delete"},
+        "condition": {"numNewerVersions": 10, "isLive": false}
+      },
+      {
+        "action": {"type": "Delete"},
+        "condition": {"daysSinceNoncurrentTime": 30}
+      }
+    ]
+  }
+}
