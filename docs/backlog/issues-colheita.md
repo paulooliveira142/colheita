@@ -1,823 +1,576 @@
-# COL-001 Ativar conta e faturamento
-<!-- fase: 1 | pontos: 1 -->
-**Fase 1 · Fundação** · Estimativa: **1 ponto**
+<!-- Backlog do Projeto Colheita: 32 cards, alinhados ao guia do projeto (fonte da verdade). -->
+<!-- Lido por scripts/criar_issues.ps1 e scripts/atualizar_issues.ps1. pontos: 0 = sem pontos no guia. -->
 
-## História de usuário
-Como responsável pela plataforma de dados da Rede Sabiá, quero uma conta Google Cloud com faturamento ativo e alertas de orçamento, para poder criar recursos sem risco de gastos inesperados.
-
-## Contexto técnico
-- Conta Google com verificação em duas etapas (2FA) ativa.
-- Conta de faturamento (billing account) com o crédito de avaliação gratuita, se disponível.
-- Orçamento (budget) na conta de faturamento com alertas por e-mail em 50%, 90% e 100%.
-- Budget **só avisa, não bloqueia** gastos. O bloqueio de verdade vem depois, em COL-025.
-
-## Critérios de aceite
-- [ ] `gcloud billing accounts list` mostra a conta de faturamento com `OPEN: True`.
-- [ ] Existe um budget com valor mensal definido e alertas em 50%, 90% e 100%, enviados ao e-mail do responsável.
-- [ ] A 2FA está ativa na conta Google usada no projeto.
-- [ ] O valor do budget e a data de fim do crédito gratuito estão anotados no README do repositório.
-
-## Fora do escopo
-- Criar projetos (COL-002).
-- Exportar o faturamento para o BigQuery (COL-025).
-- Organização (Organization) e pastas do Resource Manager.
-
----
-
-# COL-002 Criar projetos de dev e prd
+# COL-001 Ativar a conta e o faturamento
 <!-- fase: 1 | pontos: 2 -->
-**Fase 1 · Fundação** · Estimativa: **2 pontos**
-Depende de: COL-001
+**Fase 1 · Conta, faturamento e projetos** · História · **2 pontos**
 
 ## História de usuário
-Como engenheiro de dados, quero ambientes separados de desenvolvimento e produção, para testar mudanças sem afetar os dados que o negócio usa.
-
-## Contexto técnico
-- Projetos `colheita-dev-po14` e `colheita-prd-po14`, ambos vinculados à conta de faturamento.
-- Labels: `time=dados`, `projeto=colheita`, `ambiente=dev|prd`.
-- Ativar só as APIs mínimas para o Terraform começar: `cloudresourcemanager`, `serviceusage`, `iam`, `storage`. O resto será ativado por Terraform em COL-008.
-- Configuração do gcloud por ambiente (`colheita-dev` e `colheita-prd`).
+Como time de dados, queremos uma conta GCP com faturamento ativo e protegido, para começar o projeto sem risco de surpresas.
 
 ## Critérios de aceite
-- [ ] `gcloud projects describe colheita-dev-po14` e `gcloud projects describe colheita-prd-po14` retornam `lifecycleState: ACTIVE`.
-- [ ] `gcloud billing projects describe <projeto>` retorna `billingEnabled: true` para os dois projetos.
-- [ ] `gcloud projects describe <projeto> --format="value(labels)"` mostra as três labels nos dois projetos.
-- [ ] Duas configurações do gcloud existem e apontam para os projetos e a região `southamerica-east1`.
+- [ ] Conta Google com verificação em duas etapas ativa
+- [ ] Avaliação gratuita ativa, com créditos e prazo visíveis no faturamento
+- [ ] ID da conta de faturamento anotado na Ficha
+- [ ] Orçamento com alertas por e-mail configurado
 
-## Fora do escopo
-- Criar datasets, buckets e service accounts (COL-008).
-- Configurar IAM fino (COL-008 e COL-027).
+## Passo a passo
+Siga o card COL-001 na Fase 1 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-003 Preparar a máquina
-<!-- fase: 1 | pontos: 2 -->
-**Fase 1 · Fundação** · Estimativa: **2 pontos**
+# COL-002 Criar os projetos de dev e prd
+<!-- fase: 1 | pontos: 3 -->
+**Fase 1 · Conta, faturamento e projetos** · História · **3 pontos**
 
 ## História de usuário
-Como engenheiro de dados, quero minha máquina com todas as ferramentas do projeto instaladas e autenticadas, para rodar código, Terraform e containers localmente.
-
-## Contexto técnico
-- Seguir `setup/checklist-ambiente-windows.md` (Windows 10 + WSL2).
-- Ferramentas: Git, Python 3.12, VS Code com extensões, Google Cloud CLI, Terraform, Docker Desktop e **GitHub CLI** (`winget install --id GitHub.cli -e`).
-- Autenticação com ADC (`gcloud auth application-default login`), nunca com chave JSON de service account.
+Como time de dados, queremos ambientes separados de desenvolvimento e produção, para testar sem risco de quebrar o que a diretoria usa.
 
 ## Critérios de aceite
-- [ ] `git --version`, `py -3.12 --version`, `gcloud version`, `terraform -version`, `docker version` (Client e Server) e `gh --version` funcionam em um terminal novo.
-- [ ] `gh auth status` mostra login ativo com os escopos `repo` e `project`.
-- [ ] O arquivo de ADC existe e **não** está dentro de nenhum repositório.
-- [ ] `docker run --rm hello-world` termina com sucesso.
-- [ ] Dificuldades encontradas foram registradas no checklist.
+- [ ] Projetos de dev e prd criados, com faturamento vinculado
+- [ ] IDs e números dos projetos anotados na Ficha e nas instruções do Projeto no Claude
+- [ ] APIs necessárias ativadas nos dois projetos
+- [ ] Labels de time, projeto e ambiente aplicados
 
-## Fora do escopo
-- Airflow local (COL-020).
-- Configurar o repositório e o pre-commit (COL-005).
+## Passo a passo
+Siga o card COL-002 na Fase 1 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-004 Board e backlog
-<!-- fase: 2 | pontos: 2 -->
-**Fase 2 · Forma de trabalho** · Estimativa: **2 pontos**
-Depende de: COL-003
+# COL-003 Preparar a máquina de desenvolvimento
+<!-- fase: 1 | pontos: 3 -->
+**Fase 1 · Conta, faturamento e projetos** · Chore · **3 pontos**
 
 ## História de usuário
-Como membro do time, quero um board com todo o backlog do projeto, para enxergar o que está planejado, em andamento e pronto.
-
-## Contexto técnico
-- GitHub Projects com nome `Colheita`.
-- Colunas (campo Status): Backlog, A fazer, Em andamento, Em revisão, Feito.
-- Campos extras: `Fase` (seleção única, Fase 1 a Fase 10) e `Pontos` (número).
-- Labels `fase-1` a `fase-10`.
-- Issues COL-001 a COL-032 criadas pelo script `scripts/criar_issues.ps1`, a partir de `docs/backlog/issues-colheita.md`.
+Como pessoa engenheira de dados, quero minha máquina pronta para trabalhar com a GCP, para não perder tempo com ambiente nas próximas fases.
 
 ## Critérios de aceite
-- [ ] O board existe e tem as 5 colunas na ordem acima.
-- [ ] As 32 issues aparecem no board, cada uma com `Fase` e `Pontos` preenchidos.
-- [ ] Rodar o script uma segunda vez não cria issues duplicadas.
-- [ ] Existe uma visão do board agrupada por `Fase`.
+- [ ] Google Cloud CLI, Python 3.12, Git, editor, Terraform e Docker instalados
+- [ ] gcloud autenticado, com configurações separadas para dev e prd
+- [ ] Bibliotecas Python conseguem acessar o projeto de dev sem arquivo de chave
 
-## Fora do escopo
-- Automação de mudança de coluna por PR (pode virar card futuro).
-- Sprints com campo de Iteração.
+## Passo a passo
+Siga o card COL-003 na Fase 1 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-005 Repositório com proteções
+# COL-004 Montar o board e o backlog inicial
 <!-- fase: 2 | pontos: 3 -->
-**Fase 2 · Forma de trabalho** · Estimativa: **3 pontos**
-Depende de: COL-003
+**Fase 2 · Board, repositório e rotina** · Chore · **3 pontos**
 
 ## História de usuário
-Como engenheiro de dados, quero um repositório com regras que impeçam mudanças sem revisão e vazamento de segredos, para que a branch `main` seja sempre confiável.
-
-## Contexto técnico
-- Repositório `colheita` (monorepo) com pastas `terraform/`, `ingestao/`, `dataform/`, `airflow/`, `docs/`, `scripts/`.
-- Ruleset na `main`: exigir pull request, exigir status check do Cloud Build (ativado após COL-009), bloquear force push e exclusão da branch.
-- `.gitignore` com `*.tfstate*`, `.terraform/`, `.venv/`, `.env`, `*credentials*.json`.
-- `.gitattributes` com `* text=auto eol=lf`, `.editorconfig`, template de PR e `CODEOWNERS`.
-- `pre-commit` com `gitleaks` (detector de segredos), `ruff` e `terraform fmt`.
+Como time, queremos todo o trabalho visível em um board, para saber o que está sendo feito, o que está travado e o que vem a seguir.
 
 ## Critérios de aceite
-- [ ] Um `git push` direto na `main` é recusado pelo GitHub.
-- [ ] Um commit de teste contendo uma chave falsa é bloqueado pelo `pre-commit`.
-- [ ] Abrir um PR mostra o template preenchível.
-- [ ] O README explica o padrão Conventional Commits com 3 exemplos (`feat:`, `fix:`, `chore:`).
+- [ ] Board com as colunas do fluxo do time e limite de WIP
+- [ ] Backlog com os 32 cards do projeto, cada um com critérios de aceite
+- [ ] Sprint 0 criada, com meta escrita
 
-## Fora do escopo
-- Pipeline de CI no Cloud Build (COL-009).
-- Validação automática da mensagem de commit (commitlint).
+## Passo a passo
+Siga o card COL-004 na Fase 2 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-006 Rotina do time
-<!-- fase: 2 | pontos: 1 -->
-**Fase 2 · Forma de trabalho** · Estimativa: **1 ponto**
+# COL-005 Criar o repositório com proteções
+<!-- fase: 2 | pontos: 3 -->
+**Fase 2 · Board, repositório e rotina** · Chore · **3 pontos**
 
 ## História de usuário
-Como membro do time, quero uma rotina combinada de planejamento, acompanhamento e revisão, para que o trabalho tenha ritmo e eu aprenda as cerimônias de um time de dados.
-
-## Contexto técnico
-- Documento `docs/rotina.md` com: duração da sprint (1 semana), planning, daily assíncrona, review e retro.
-- Definição de Pronto para Começar (Definition of Ready) e Definição de Pronto (Definition of Done).
-- Modelo de registro da daily (o que fiz, o que farei, bloqueios) em `docs/daily/`.
+Como time, queremos um repositório em que nada chegue à main sem pull request, para manter histórico, revisão e CI em todo código.
 
 ## Critérios de aceite
-- [ ] `docs/rotina.md` existe com as quatro cerimônias, cada uma com objetivo, duração e saída esperada.
-- [ ] A Definition of Done inclui: testes passando, PR revisado, documentação atualizada, custo verificado.
-- [ ] A primeira planning foi registrada, com os cards escolhidos para a sprint 1.
+- [ ] Repositório privado colheita com estrutura de pastas definida
+- [ ] Regra na main: exige PR e bloqueia force push e exclusão
+- [ ] Arquivos-base: .gitignore, README, template de PR, templates de issue e guia de contribuição
+- [ ] Primeiro PR aberto, revisado e integrado
 
-## Fora do escopo
-- Métricas de velocidade e gráfico de burndown.
+## Passo a passo
+Siga o card COL-005 na Fase 2 do guia do Projeto Colheita (prompts, checkpoints e rotina).
+
+---
+
+# COL-006 Combinar a rotina do time
+<!-- fase: 2 | pontos: 1 -->
+**Fase 2 · Board, repositório e rotina** · Chore · **1 ponto**
+
+## História de usuário
+Como time, queremos rituais e acordos claros, para que o trabalho flua sem depender de cobrança.
+
+## Critérios de aceite
+- [ ] Diário do projeto com modelo de daily
+- [ ] Definition of Ready e Definition of Done escritas no CONTRIBUTING
+- [ ] Agenda de review e retrospectiva do fim da sprint
+
+## Passo a passo
+Siga o card COL-006 na Fase 2 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-007 Bucket de state do Terraform
-<!-- fase: 3 | pontos: 2 -->
-**Fase 3 · Infraestrutura como código** · Estimativa: **2 pontos**
-Depende de: COL-002
+<!-- fase: 3 | pontos: 1 -->
+**Fase 3 · Infraestrutura como código e CI** · Chore · **1 ponto**
 
 ## História de usuário
-Como engenheiro de dados, quero o state do Terraform guardado em um bucket seguro e versionado, para não perder o controle da infraestrutura e poder voltar versões.
-
-## Contexto técnico
-- Um bucket por projeto: `colheita-dev-po14-tfstate` e `colheita-prd-po14-tfstate`, em `southamerica-east1`.
-- Versionamento de objetos ativo, uniform bucket-level access, public access prevention `enforced`.
-- Problema do ovo e da galinha (bootstrap): o bucket é criado uma única vez com `gcloud storage buckets create` e documentado em `terraform/bootstrap/README.md`.
-- Backend `gcs` configurado em `terraform/envs/dev` e `terraform/envs/prd`.
+Como time, queremos o state do Terraform guardado em um lugar central e versionado, para que a pipeline e qualquer pessoa do time apliquem mudanças com segurança.
 
 ## Critérios de aceite
-- [ ] `gcloud storage buckets describe gs://colheita-dev-po14-tfstate` mostra versionamento ativo e `public_access_prevention: enforced`.
-- [ ] `terraform init` em `envs/dev` usa o backend remoto sem erro.
-- [ ] Depois de um `terraform apply`, o arquivo de state aparece no bucket e **não** aparece no repositório.
-- [ ] Os comandos de bootstrap estão documentados e podem ser repetidos sem erro.
+- [ ] Um bucket de state em cada projeto, com versionamento e sem acesso público
+- [ ] Exceção manual registrada no README
 
-## Fora do escopo
-- Recursos do projeto (COL-008).
-- Criptografia com chave gerenciada pelo cliente (CMEK).
+## Passo a passo
+Siga o card COL-007 na Fase 3 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-008 Recursos base com Terraform
-<!-- fase: 3 | pontos: 8 -->
-**Fase 3 · Infraestrutura como código** · Estimativa: **8 pontos**
-Depende de: COL-007
+<!-- fase: 3 | pontos: 5 -->
+**Fase 3 · Infraestrutura como código e CI** · História · **5 pontos**
 
 ## História de usuário
-Como engenheiro de dados, quero todos os recursos base criados por código, para recriar os ambientes de forma igual e revisar mudanças em PR.
-
-## Contexto técnico
-- Módulos em `terraform/modules/`, ambientes em `terraform/envs/dev` e `terraform/envs/prd`.
-- APIs: BigQuery, Cloud Storage, Cloud Run, Pub/Sub, Dataform, Secret Manager, Artifact Registry, Cloud Build, Logging, Monitoring.
-- Service accounts: `sa-ingestao`, `sa-dataform`, `sa-airflow`, `sa-cloudbuild`, com papéis mínimos (por exemplo, `roles/bigquery.dataEditor` só nos datasets necessários).
-- Datasets `raw_estoque`, `raw_vendas`, `raw_externo`, `raw_app`, `trusted`, `refined`, todos em `southamerica-east1`.
-- Bucket de landing `colheita-<amb>-po14-landing` com regra de ciclo de vida (apagar após 30 dias em dev).
-- Artifact Registry Docker `colheita`; tópico Pub/Sub `eventos_app`; segredos vazios no Secret Manager quando necessários.
-- Labels `time`, `projeto`, `ambiente` em todo recurso que aceita labels.
+Como time, queremos buckets, datasets e service accounts criados por código, para que dev e prd sejam idênticos e qualquer mudança passe por revisão.
 
 ## Critérios de aceite
-- [ ] `terraform plan` em `envs/dev` logo após um `apply` mostra `No changes` (idempotência).
-- [ ] `bq ls --project_id=colheita-dev-po14` lista os 6 datasets, todos com `location: southamerica-east1`.
-- [ ] As 4 service accounts existem e nenhuma tem `roles/owner` ou `roles/editor`.
-- [ ] Nenhuma chave de service account foi criada (`gcloud iam service-accounts keys list` mostra só chaves gerenciadas pelo Google).
-- [ ] `terraform validate` e `terraform fmt -check` passam.
+- [ ] Bucket de landing com ciclo de vida de 90 dias e sem acesso público
+- [ ] Datasets raw_estoque, raw_vendas, raw_externo, raw_app, trusted e refined em southamerica-east1
+- [ ] Service accounts sa-ingestao, sa-dataform, sa-airflow e sa-cloudbuild criadas
+- [ ] Labels em tudo que aceita labels
+- [ ] Um segundo plan, depois do apply, não mostra mudanças
 
-## Fora do escopo
-- Ambiente do Airflow gerenciado (COL-022).
-- Políticas de dados pessoais e policy tags (COL-028).
-- Aplicar em `prd` (fica para depois do CI/CD, COL-009).
+## Passo a passo
+Siga o card COL-008 na Fase 3 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-009 CI/CD no Cloud Build
 <!-- fase: 3 | pontos: 5 -->
-**Fase 3 · Infraestrutura como código** · Estimativa: **5 pontos**
-Depende de: COL-005, COL-008
+**Fase 3 · Infraestrutura como código e CI** · História · **5 pontos**
 
 ## História de usuário
-Como engenheiro de dados, quero que cada PR seja validado e cada merge seja aplicado automaticamente, para entregar mudanças com segurança e sem passos manuais.
-
-## Contexto técnico
-- Conexão do Cloud Build com o GitHub (repositório de 2ª geração).
-- Gatilho de PR (`cloudbuild/pr.yaml`): `ruff`, `pytest`, `terraform fmt -check`, `terraform validate`, `terraform plan` em dev.
-- Gatilho de merge na `main` (`cloudbuild/deploy.yaml`): `terraform apply` em dev; build e push das imagens no Artifact Registry.
-- Deploy em prd com **aprovação manual** no gatilho.
-- Execução com `sa-cloudbuild`, impersonation, sem chave JSON.
+Como time, queremos que toda mudança seja validada automaticamente no PR e aplicada por pipeline, para que ninguém precise de permissão de escrita em prd na própria máquina.
 
 ## Critérios de aceite
-- [ ] Um PR com teste quebrado fica com o check vermelho e não pode ser mergeado.
-- [ ] Um PR válido mostra o resultado do `terraform plan` no log do build.
-- [ ] Após o merge, o build de deploy roda e termina com sucesso em dev.
-- [ ] O deploy em prd só começa depois de aprovado no console.
-- [ ] O status check do Cloud Build está marcado como obrigatório no ruleset da `main`.
+- [ ] Em todo PR: formatação, validação e plan do Terraform em dev
+- [ ] No merge na main: apply automático em dev
+- [ ] Em prd: apply disparado manualmente, com aprovação
+- [ ] A main exige o check do CI para aceitar merge
 
-## Fora do escopo
-- Deploy de DAGs no Airflow gerenciado (COL-022).
-- Ambientes efêmeros por PR.
+## Passo a passo
+Siga o card COL-009 na Fase 3 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-010 Gerador de dados fictícios
 <!-- fase: 4 | pontos: 5 -->
-**Fase 4 · Ingestão em lote** · Estimativa: **5 pontos**
-Depende de: COL-008
+**Fase 4 · Dados fictícios e ingestão batch** · História · **5 pontos**
 
 ## História de usuário
-Como engenheiro de dados, quero gerar arquivos diários realistas de vendas e estoque das 40 lojas, para ter dados para ingerir e testar o pipeline inteiro.
-
-## Contexto técnico
-- Script Python 3.12 em `ingestao/gerador/`, com `Faker` (locale `pt_BR`).
-- Cadastros fixos: 40 lojas, ~500 produtos, ~5.000 clientes (com CPF, e-mail e telefone **falsos**).
-- Arquivos diários: `estoque/data_ref=AAAA-MM-DD/estoque.csv` e `vendas/data_ref=AAAA-MM-DD/vendas.jsonl`.
-- Semente aleatória derivada da data de referência: a mesma data gera sempre os mesmos dados.
-- Defeitos propositais e controlados (~1% de duplicados, nulos, datas inválidas) para testar a qualidade depois.
-- Parâmetros: `--data-ref`, `--destino` (pasta local ou `gs://`).
+Como time de dados, queremos dados sintéticos realistas, com defeitos conhecidos, para desenvolver e testar a plataforma sem usar dados pessoais reais.
 
 ## Critérios de aceite
-- [ ] Rodar duas vezes com a mesma `--data-ref` gera arquivos idênticos (mesmo hash).
-- [ ] Cada dia gera estoque para as 40 lojas e vendas em todas as lojas abertas.
-- [ ] Existem produtos com estoque zero em algumas lojas (para o indicador de ruptura).
-- [ ] `pytest` cobre: semente determinística, esquema das colunas e taxa de defeitos.
-- [ ] Logs em JSON com `data_ref`, quantidade de linhas e destino.
+- [ ] Gera 40 lojas (com cidades brasileiras reais e coordenadas), 500 produtos com categoria, vendas diárias em Parquet e posição de estoque diária em CSV separado por ponto e vírgula
+- [ ] Recebe data inicial e final, com semente fixa para resultados reproduzíveis
+- [ ] Inclui defeitos de propósito: itens duplicados, SKUs com espaço e letra minúscula, valores nulos, cancelamentos que chegam dias depois e, opcionalmente, um dia sem arquivo
+- [ ] Envia os arquivos para a landing no padrão estoque/AAAA-MM-DD/ e vendas/AAAA-MM-DD/
 
 ## Fora do escopo
-- Eventos do app (COL-014).
-- Carga no BigQuery (COL-011 e COL-012).
+- Dados de clientes (chegam na Fase 9).
+
+## Passo a passo
+Siga o card COL-010 na Fase 4 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-011 Ingestão diária de estoque
 <!-- fase: 4 | pontos: 5 -->
-**Fase 4 · Ingestão em lote** · Estimativa: **5 pontos**
-Depende de: COL-010
+**Fase 4 · Dados fictícios e ingestão batch** · História · **5 pontos**
 
 ## História de usuário
-Como analista de abastecimento, quero o estoque de cada loja carregado diariamente no BigQuery, para acompanhar a ruptura de produtos.
-
-## Contexto técnico
-- Cloud Run job `ingestao-estoque` (Python 3.12, imagem no Artifact Registry), executado com `sa-ingestao`.
-- Lê `gs://colheita-<amb>-po14-landing/estoque/data_ref=<data>/` e grava em `raw_estoque.estoque_diario`.
-- Tabela particionada por `data_ref`. Carga com `WRITE_TRUNCATE` **só na partição do dia** (`estoque_diario$AAAAMMDD`): rodar de novo substitui, não duplica.
-- Colunas técnicas: `_arquivo_origem`, `_carregado_em`, `_id_execucao`.
-- Dado gravado **como chegou** (tudo como STRING); a tipagem acontece na trusted.
+Como analista de dados, quero a posição de estoque de cada loja no BigQuery todo dia, para calcular a ruptura de produtos.
 
 ## Critérios de aceite
-- [ ] Executar o job duas vezes para a mesma data deixa a mesma contagem de linhas na partição.
-- [ ] Executar para uma data sem arquivo termina com erro claro no log e código de saída diferente de zero.
-- [ ] Logs em JSON aparecem no Cloud Logging com `data_ref`, `linhas_carregadas` e `duracao_segundos`.
-- [ ] `pytest` cobre a montagem do caminho e da partição a partir da data.
-- [ ] Nenhuma outra partição é alterada pela execução.
+- [ ] O CSV do dia é carregado em raw_estoque.posicao_diaria, particionada por data_posicao
+- [ ] Rodar a carga duas vezes para o mesmo dia não duplica dados
+- [ ] Schema explícito, com colunas de controle _arquivo_origem e _carregado_em
+- [ ] Carga com menos de 1.000 linhas falha com erro claro
+- [ ] Logs estruturados com data, linhas carregadas e tempo
 
-## Fora do escopo
-- Agendamento (COL-021).
-- Limpeza e tipagem (COL-017).
+## Passo a passo
+Siga o card COL-011 na Fase 4 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-012 Ingestão diária de vendas
 <!-- fase: 4 | pontos: 3 -->
-**Fase 4 · Ingestão em lote** · Estimativa: **3 pontos**
-Depende de: COL-011
+**Fase 4 · Dados fictícios e ingestão batch** · História · **3 pontos**
 
 ## História de usuário
-Como analista de vendas, quero as vendas de cada loja carregadas diariamente no BigQuery, para montar o painel diário de vendas.
-
-## Contexto técnico
-- Reaproveita o código do COL-011 (mesma imagem, parâmetro `--fonte vendas`) em vez de duplicar.
-- Lê `vendas/data_ref=<data>/vendas.jsonl` e grava em `raw_vendas.vendas_diarias`, particionada por `data_ref`.
-- Mesmo padrão de idempotência (substituir a partição) e de colunas técnicas.
+Como analista, quero os itens vendidos de cada dia no BigQuery, para construir o painel de vendas.
 
 ## Critérios de aceite
-- [ ] Executar duas vezes para a mesma data mantém a contagem de linhas.
-- [ ] A soma de linhas no BigQuery é igual à quantidade de linhas do arquivo de origem (log mostra os dois números).
-- [ ] O código compartilhado com o COL-011 tem testes e ambos os jobs continuam passando.
-- [ ] Logs em JSON com os mesmos campos do COL-011.
+- [ ] Parquet do dia carregado em raw_vendas.itens_pedido, particionada pela data do arquivo
+- [ ] Todas as versões de cada item são mantidas na raw (deduplicação acontece na trusted)
+- [ ] Mesmo padrão de idempotência, logs e testes do card de estoque
 
-## Fora do escopo
-- Deduplicação de vendas repetidas (COL-017).
-- Agendamento (COL-021).
+## Passo a passo
+Siga o card COL-012 na Fase 4 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-013 Job de clima e feriados
-<!-- fase: 5 | pontos: 3 -->
-**Fase 5 · Fontes externas e streaming** · Estimativa: **3 pontos**
-Depende de: COL-011
+<!-- fase: 5 | pontos: 5 -->
+**Fase 5 · API externa e streaming** · História · **5 pontos**
 
 ## História de usuário
-Como analista de vendas, quero clima e feriados junto das vendas, para entender por que um dia vendeu mais ou menos.
-
-## Contexto técnico
-- Cloud Run job `ingestao-externo` com `sa-ingestao`.
-- Clima diário por cidade das lojas em uma API pública sem chave (ex.: Open-Meteo); feriados nacionais (ex.: BrasilAPI). Confirmar termos de uso antes.
-- Destino: `raw_externo.clima_diario` e `raw_externo.feriados`, particionadas.
-- Retentativas com espera crescente (backoff) e tempo limite por chamada.
-- Se alguma API exigir chave no futuro: guardar no Secret Manager, nunca no código.
+Como analista, quero o clima diário de cada cidade com loja e os feriados nacionais, para explicar variações de venda.
 
 ## Critérios de aceite
-- [ ] Executar duas vezes para a mesma data não duplica linhas.
-- [ ] Com a API fora do ar (simulado em teste), o job tenta 3 vezes e falha com mensagem clara.
-- [ ] `pytest` usa respostas gravadas (mock), sem chamar a internet.
-- [ ] Clima existe para todas as cidades com loja.
+- [ ] Cloud Run job ingestao-externo, em Python, rodando com a sa-ingestao
+- [ ] Para a data de referência, busca o clima diário (máxima, mínima e chuva) de cada cidade com loja na API Open-Meteo e os feriados nacionais do ano na BrasilAPI
+- [ ] Grava JSON Lines na landing (externo/clima/AAAA-MM-DD/ e externo/feriados/AAAA/) e carrega em raw_externo
+- [ ] Reexecutar a mesma data não duplica dados
+- [ ] Respostas 429 e 5xx são repetidas com espera crescente
+- [ ] Ao terminar, publica um resumo no canal de alertas, usando um webhook guardado no Secret Manager
 
-## Fora do escopo
-- Previsão do tempo futura.
-- Feriados municipais.
+## Passo a passo
+Siga o card COL-013 na Fase 5 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-014 Eventos do app em streaming
 <!-- fase: 5 | pontos: 5 -->
-**Fase 5 · Fontes externas e streaming** · Estimativa: **5 pontos**
-Depende de: COL-008
+**Fase 5 · API externa e streaming** · História · **5 pontos**
 
 ## História de usuário
-Como analista de produto, quero os eventos do app de delivery chegando no BigQuery em poucos segundos, para analisar o funil de compra.
-
-## Contexto técnico
-- Simulador Python em `ingestao/simulador_app/` que publica eventos JSON no tópico `eventos_app` (abrir app, buscar, adicionar ao carrinho, finalizar pedido).
-- Assinatura BigQuery do Pub/Sub gravando direto em `raw_app.eventos`, com esquema definido.
-- Tópico de mensagens com erro (dead-letter) `eventos_app_dlq`.
-- Tabela particionada por dia de ingestão e com expiração de partição em dev.
+Como time de produto, queremos os eventos do app no BigQuery em segundos, para analisar o funil de compra.
 
 ## Critérios de aceite
-- [ ] Eventos publicados aparecem em `raw_app.eventos` em menos de 1 minuto.
-- [ ] Uma mensagem fora do esquema vai para a dead-letter, sem travar as demais.
-- [ ] O simulador tem parâmetros de volume e duração e para sozinho ao fim.
-- [ ] `pytest` valida o formato dos eventos gerados.
+- [ ] Tópico eventos-app e tópico de dead-letter eventos-app-dlq
+- [ ] Assinatura do tipo BigQuery gravando em raw_app.eventos, particionada pelo horário de publicação, com metadados
+- [ ] Simulador que publica sessões realistas, com uma pequena parte de mensagens malformadas
+- [ ] Tudo criado pelo Terraform, inclusive as permissões do agente de serviço do Pub/Sub
 
-## Fora do escopo
-- App real ou SDK de analytics.
-- Processamento com Dataflow.
+## Passo a passo
+Siga o card COL-014 na Fase 5 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-015 Spike opcional de CDC com Datastream
-<!-- fase: 5 | pontos: 3 -->
-**Fase 5 · Fontes externas e streaming** · Estimativa: **3 pontos** (tempo fixo de 1 dia)
+# COL-015 CDC com Cloud SQL e Datastream
+<!-- fase: 5 | pontos: 0 -->
+**Fase 5 · API externa e streaming** · Spike · Opcional · Gera custo
 
 ## História de usuário
-Como engenheiro de dados, quero experimentar a captura de mudanças (CDC) de um banco transacional, para saber se vale usar essa abordagem no lugar de arquivos diários.
-
-## Contexto técnico
-- Spike: investigação com tempo limitado, cuja entrega é **conhecimento**, não código de produção.
-- Cloud SQL para PostgreSQL pequeno → Datastream → BigQuery, só em dev.
-- **Risco de custo:** Cloud SQL e Datastream cobram enquanto existirem. Destruir tudo no mesmo dia.
+Como time, queremos entender como replicar um banco transacional para o BigQuery, para decidir se vale usar no futuro.
 
 ## Critérios de aceite
-- [ ] Um `INSERT` e um `UPDATE` no Postgres aparecem no BigQuery.
-- [ ] `docs/adr/` tem um registro de decisão (ADR) com: o que funcionou, custo observado, prós, contras e recomendação.
-- [ ] Todos os recursos do spike foram destruídos e o faturamento do dia seguinte confirma isso.
+- [ ] Plano com custo estimado e checklist de limpeza escritos antes de começar
+- [ ] Uma tabela replicada, com inserção, atualização e exclusão observadas no BigQuery
+- [ ] Tudo apagado no mesmo dia
 
-## Fora do escopo
-- Levar CDC para produção.
-- Card obrigatório: pode ser pulado sem afetar o projeto.
+## Passo a passo
+Siga o card COL-015 na Fase 5 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-016 Configurar o Dataform
 <!-- fase: 6 | pontos: 3 -->
-**Fase 6 · Transformação** · Estimativa: **3 pontos**
-Depende de: COL-008, COL-011
+**Fase 6 · Transformação e modelagem com Dataform** · Chore · **3 pontos**
 
 ## História de usuário
-Como engenheiro de dados, quero o Dataform conectado ao GitHub e aos ambientes, para versionar e executar as transformações SQL.
-
-## Contexto técnico
-- Repositório Dataform em `southamerica-east1`, ligado ao GitHub (token em Secret Manager).
-- Decidir e registrar em ADR: projeto Dataform na raiz de um repositório próprio ou no monorepo.
-- `workflow_settings.yaml` com variável `data_ref` e configurações por ambiente.
-- Configuração de release (compilação) e de workflow (execução) para dev, executando com `sa-dataform`.
-- Declarações (`declare`) das tabelas raw como fontes.
+Como time, queremos as transformações em um repositório Dataform ligado ao GitHub, para versionar, revisar e executar o SQL como qualquer outro código.
 
 ## Critérios de aceite
-- [ ] `dataform compile` roda sem erro localmente e no console.
-- [ ] Uma execução manual em dev cria uma tabela de teste no dataset `trusted`.
-- [ ] As execuções usam `sa-dataform`, não a conta pessoal.
-- [ ] O ADR da estrutura do repositório está escrito.
+- [ ] Repositório GitHub colheita-dataform conectado a um repositório Dataform em southamerica-east1
+- [ ] Token do GitHub guardado no Secret Manager
+- [ ] Execuções rodando com a sa-dataform, com permissões mínimas
+- [ ] Fontes da raw declaradas e projeto compilando sem erros
 
-## Fora do escopo
-- Modelos de negócio (COL-017 a COL-019).
-- Agendamento pelo Airflow (COL-021).
+## Passo a passo
+Siga o card COL-016 na Fase 6 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-017 Camada trusted
-<!-- fase: 6 | pontos: 5 -->
-**Fase 6 · Transformação** · Estimativa: **5 pontos**
-Depende de: COL-016
+<!-- fase: 6 | pontos: 8 -->
+**Fase 6 · Transformação e modelagem com Dataform** · História · **8 pontos**
 
 ## História de usuário
-Como analista, quero dados limpos, tipados e sem duplicidade, para confiar nos números que uso.
-
-## Contexto técnico
-- Modelos `.sqlx` incrementais em `trusted`: `estoque`, `vendas`, `clima`, `feriados`, `eventos_app`, `lojas`, `produtos`, `clientes`.
-- Converter tipos (STRING → DATE, NUMERIC, INT64), padronizar nomes em snake_case, remover duplicados por chave de negócio com `QUALIFY ROW_NUMBER()`.
-- Reprocessar só a partição de `data_ref` (idempotente).
-- Tabelas particionadas e clusterizadas; filtro de partição obrigatório.
-- Linhas inválidas separadas em tabelas `_rejeitados`, em vez de descartadas em silêncio.
+Como analista, quero tabelas limpas e confiáveis, para não ter que tratar defeitos do dado em cada análise.
 
 ## Critérios de aceite
-- [ ] Nenhuma chave de negócio aparece duplicada em `trusted.vendas` e `trusted.estoque` (assertion de unicidade).
-- [ ] Reexecutar uma data mantém as contagens.
-- [ ] Os defeitos propositais do gerador aparecem nas tabelas `_rejeitados`.
-- [ ] Toda tabela e coluna tem descrição no Dataform.
+- [ ] trusted.vendas: uma linha por item, só a versão mais recente, tipos corretos, SKU padronizado, data de venda no horário de Brasília
+- [ ] trusted.estoque_diario, trusted.lojas, trusted.produtos, trusted.clima_diario e trusted.feriados
+- [ ] trusted.eventos_app com o JSON interpretado; mensagens inválidas separadas em outra tabela
+- [ ] Testes de unicidade e de não nulos em todas as chaves
+- [ ] Tabelas grandes particionadas e incrementais
 
-## Fora do escopo
-- Mascaramento de dados pessoais (COL-028).
-- Modelo dimensional (COL-018).
+## Passo a passo
+Siga o card COL-017 na Fase 6 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-018 Modelo estrela na refined
 <!-- fase: 6 | pontos: 8 -->
-**Fase 6 · Transformação** · Estimativa: **8 pontos**
-Depende de: COL-017
+**Fase 6 · Transformação e modelagem com Dataform** · História · **8 pontos**
 
 ## História de usuário
-Como analista de negócio, quero fatos e dimensões organizados em modelo estrela, para fazer análises com consultas simples e rápidas.
-
-## Contexto técnico
-- Dimensões: `dim_loja`, `dim_produto`, `dim_data`, `dim_cliente` (sem dados pessoais diretos).
-- Fatos: `fato_vendas` (grão: item vendido por cupom) e `fato_estoque_diario` (grão: produto × loja × dia).
-- Chaves substitutas (surrogate keys) geradas por hash das chaves de negócio.
-- Grão de cada fato documentado na descrição da tabela.
+Como analista, quero fatos e dimensões com nomes de negócio, para montar qualquer análise de vendas e estoque com consultas simples.
 
 ## Critérios de aceite
-- [ ] Toda chave estrangeira dos fatos encontra correspondência na dimensão (assertion de integridade).
-- [ ] O total de vendas da `fato_vendas` bate com o total da `trusted.vendas` para a mesma data.
-- [ ] `docs/modelo_dados.md` tem o diagrama do modelo estrela e o grão de cada fato.
-- [ ] Uma consulta de vendas por loja e mês processa menos de 100 MB (verificado com dry run).
+- [ ] Granularidade da fato_vendas declarada: um item vendido em um pedido
+- [ ] fato_vendas incremental com chave única, atualizando cancelamentos que chegam depois
+- [ ] dim_loja, dim_produto e dim_calendario (com feriados)
+- [ ] fato_estoque_diario com indicador de ruptura
 
-## Fora do escopo
-- Histórico de mudanças de cadastro (SCD tipo 2).
-- Agregados do painel (COL-019).
+## Passo a passo
+Siga o card COL-018 na Fase 6 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-019 Tabelas do painel
 <!-- fase: 6 | pontos: 3 -->
-**Fase 6 · Transformação** · Estimativa: **3 pontos**
-Depende de: COL-018
+**Fase 6 · Transformação e modelagem com Dataform** · História · **3 pontos**
 
 ## História de usuário
-Como gerente regional, quero vendas diárias e o indicador de ruptura prontos para o painel, para agir rápido nas lojas com problema.
-
-## Contexto técnico
-- `refined.agg_vendas_diarias_loja`: receita, itens e ticket médio por loja e dia.
-- `refined.agg_ruptura_diaria`: percentual de produtos ativos com estoque zero por loja e dia.
-- Definição de ruptura escrita e aprovada **antes** do código (ex.: produto ativo, vendido nos últimos 30 dias, com estoque zero no fechamento).
+Como analista, quero tabelas agregadas para o painel, para que ele seja rápido e barato.
 
 ## Critérios de aceite
-- [ ] A definição de ruptura está em `docs/metricas.md`.
-- [ ] Para uma loja e um dia escolhidos, o valor da tabela bate com um cálculo manual.
-- [ ] As tabelas são atualizadas só na partição do dia.
-- [ ] Nenhuma coluna de dado pessoal existe nessas tabelas.
+- [ ] refined.vendas_diarias_loja: uma linha por data, loja e categoria, sem cancelados
+- [ ] refined.ruptura_diaria: uma linha por data e loja
+- [ ] Totais batem com a fato no mesmo período
+- [ ] Configuração de release do Dataform pronta para a orquestração
 
-## Fora do escopo
-- Painel visual (COL-030).
-- Previsão de ruptura.
+## Passo a passo
+Siga o card COL-019 na Fase 6 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-020 Airflow local
+# COL-020 Airflow local para desenvolvimento
 <!-- fase: 7 | pontos: 3 -->
-**Fase 7 · Orquestração** · Estimativa: **3 pontos**
-Depende de: COL-003
+**Fase 7 · Orquestração com Airflow** · Chore · **3 pontos**
 
 ## História de usuário
-Como engenheiro de dados, quero rodar o Airflow na minha máquina, para desenvolver e testar DAGs sem custo de nuvem.
-
-## Contexto técnico
-- Docker Compose com a imagem oficial do Airflow, **na mesma versão** que será usada no Managed Service for Apache Airflow (versão a definir neste card e registrar nas instruções do projeto).
-- Pasta `airflow/dags/` montada no container.
-- Acesso ao GCP via ADC montado como volume somente leitura, com impersonation de `sa-airflow`.
-- Teste de DAG com `pytest` (`DagBag` sem erros de importação).
+Como pessoa engenheira de dados, quero rodar o Airflow na minha máquina com a mesma versão do ambiente gerenciado, para desenvolver DAGs sem custo.
 
 ## Critérios de aceite
-- [ ] `docker compose up` sobe a interface em `http://localhost:8080`.
-- [ ] A versão do Airflow local é igual à versão escolhida para o ambiente gerenciado.
-- [ ] Uma DAG de exemplo executa uma consulta no BigQuery de dev com sucesso.
-- [ ] `pytest airflow/tests` passa sem erros de importação.
-- [ ] Nenhuma credencial é copiada para dentro da imagem ou do repositório.
+- [ ] Versão do Airflow escolhida a partir das disponíveis no serviço gerenciado
+- [ ] Airflow local em Docker, com o provider do Google e acesso à GCP pelas credenciais padrão do gcloud
+- [ ] Pasta de DAGs do repositório montada no ambiente local
 
-## Fora do escopo
-- DAG de produção (COL-021).
-- Ambiente gerenciado (COL-022).
+## Passo a passo
+Siga o card COL-020 na Fase 7 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-021 DAG diária de ponta a ponta
-<!-- fase: 7 | pontos: 5 -->
-**Fase 7 · Orquestração** · Estimativa: **5 pontos**
-Depende de: COL-011, COL-012, COL-013, COL-019, COL-020
+<!-- fase: 7 | pontos: 8 -->
+**Fase 7 · Orquestração com Airflow** · História · **8 pontos**
 
 ## História de usuário
-Como gerente regional, quero o painel atualizado todo dia sem intervenção manual, para começar o dia com os números de ontem.
-
-## Contexto técnico
-- DAG `colheita_diaria`, agendada para rodar todo dia, com `data_ref` = `{{ ds }}`.
-- Ordem: conferir arquivos na landing → jobs Cloud Run (estoque, vendas, externo) em paralelo → compilação e execução do Dataform → testes de qualidade → aviso de sucesso.
-- Operadores do Google (`CloudRunExecuteJobOperator`, operadores do Dataform).
-- Retentativas, tempo limite por tarefa e `catchup` controlado para reprocessar datas passadas (backfill).
+Como diretoria, queremos os dados de ontem prontos todo dia às 7h, sem ninguém rodar nada à mão.
 
 ## Critérios de aceite
-- [ ] Uma execução para uma data passada atualiza raw, trusted, refined e as tabelas do painel.
-- [ ] Rodar a mesma data duas vezes deixa os números iguais.
-- [ ] Se um job falhar, as tarefas seguintes não rodam e a DAG fica vermelha.
-- [ ] Backfill de 7 dias funciona com um único comando, documentado no README.
+- [ ] Roda todo dia às 4h, horário de Brasília, processando o dia anterior
+- [ ] Espera os arquivos de estoque e vendas até as 6h; depois disso, falha e avisa
+- [ ] Carrega a raw com os carregadores da Fase 4, executa o job ingestao-externo e dispara a release do Dataform, esperando cada etapa terminar
+- [ ] Checa o volume do dia ao final
+- [ ] Em falha, avisa no canal de alertas com DAG, task, data e link do log; em sucesso, manda um resumo
+- [ ] catchup desligado, retentativas com espera e reprocessamento seguro de qualquer data
 
-## Fora do escopo
-- Alertas (COL-024).
-- Streaming de eventos (já roda contínuo pelo Pub/Sub).
+## Passo a passo
+Siga o card COL-021 na Fase 7 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-022 Publicar no Airflow gerenciado
 <!-- fase: 7 | pontos: 5 -->
-**Fase 7 · Orquestração** · Estimativa: **5 pontos**
-Depende de: COL-009, COL-021
+**Fase 7 · Orquestração com Airflow** · História · **5 pontos** · Gera custo
 
 ## História de usuário
-Como engenheiro de dados, quero a DAG rodando em um Airflow gerenciado, para que o pipeline funcione sem depender da minha máquina.
-
-## Contexto técnico
-- Ambiente Managed Service for Apache Airflow criado por Terraform, no menor tamanho, em `southamerica-east1`, com `sa-airflow`.
-- Deploy das DAGs pelo Cloud Build: copiar `airflow/dags/` para o bucket do ambiente após o merge.
-- **Risco de custo alto:** o ambiente cobra por hora mesmo parado. Planejar janela de uso e destruir quando não precisar.
+Como time, queremos a DAG rodando em um ambiente gerenciado, para não depender da máquina de ninguém.
 
 ## Critérios de aceite
-- [ ] O ambiente aparece como saudável no console.
-- [ ] Um merge que altera uma DAG atualiza a DAG no ambiente em poucos minutos.
-- [ ] A DAG diária executa com sucesso no ambiente gerenciado.
-- [ ] O custo diário do ambiente foi medido e anotado no README, com o comando para destruí-lo.
+- [ ] Ambiente pequeno em southamerica-east1, com a mesma versão do Airflow local e a sa-airflow
+- [ ] DAGs publicadas pela pipeline a cada merge, não à mão
+- [ ] Pelo menos três execuções, uma falha simulada com reprocessamento e um backfill de 7 dias
+- [ ] Ambiente e bucket do ambiente apagados no fim
 
-## Fora do escopo
-- Ambiente gerenciado em prd (decidir após medir o custo).
-- Alta disponibilidade.
+## Passo a passo
+Siga o card COL-022 na Fase 7 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-023 Testes de qualidade
-<!-- fase: 8 | pontos: 3 -->
-**Fase 8 · Operação** · Estimativa: **3 pontos**
-Depende de: COL-019
+# COL-023 Testes de qualidade de dados
+<!-- fase: 8 | pontos: 5 -->
+**Fase 8 · Qualidade, observabilidade, custos e incidentes** · História · **5 pontos**
 
 ## História de usuário
-Como analista, quero que dados com problema sejam barrados antes do painel, para não tomar decisões com números errados.
-
-## Contexto técnico
-- Assertions do Dataform: unicidade, não nulo, valores aceitos, condições de linha.
-- Verificações de atualidade (freshness) e de volume (ex.: vendas do dia entre 50% e 150% da média de 7 dias).
-- Falha de qualidade interrompe a DAG antes de atualizar as tabelas do painel.
+Como analista, quero ser avisada quando o dado estiver errado, e não só quando a pipeline quebrar.
 
 ## Critérios de aceite
-- [ ] Injetar um dia com vendas duplicadas faz a DAG falhar na etapa de qualidade.
-- [ ] Um dia sem arquivo de vendas falha na verificação de atualidade.
-- [ ] Os resultados das verificações ficam registrados em uma tabela de auditoria.
-- [ ] Cobertura mínima: todas as tabelas `fato_*` e `agg_*` têm pelo menos 2 testes.
+- [ ] Testes de atualidade, volume (comparado à média dos 7 dias anteriores), unicidade, completude e validade nas tabelas principais
+- [ ] Os testes rodam todo dia, dentro da DAG
+- [ ] Uma falha de qualidade gera alerta, como uma falha técnica
 
-## Fora do escopo
-- Ferramentas externas de observabilidade de dados.
+## Passo a passo
+Siga o card COL-023 na Fase 8 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-024 Alertas e logs
+# COL-024 Alertas a partir de logs
 <!-- fase: 8 | pontos: 3 -->
-**Fase 8 · Operação** · Estimativa: **3 pontos**
-Depende de: COL-021
+**Fase 8 · Qualidade, observabilidade, custos e incidentes** · História · **3 pontos**
 
 ## História de usuário
-Como responsável pelo pipeline, quero ser avisado quando algo falhar, para corrigir antes que o negócio perceba.
-
-## Contexto técnico
-- Canal de notificação por e-mail no Cloud Monitoring.
-- Políticas de alerta: falha de Cloud Run job, falha de DAG, mensagens acumuladas na dead-letter do Pub/Sub, falha de execução do Dataform.
-- Métricas baseadas em logs a partir dos logs JSON (`nivel="ERROR"`).
-- Consultas salvas no Logs Explorer para investigação.
+Como time, queremos ser avisados quando o job de ingestão registrar um erro, mesmo que ninguém esteja olhando o Airflow.
 
 ## Critérios de aceite
-- [ ] Forçar a falha de um job gera um e-mail de alerta em até 10 minutos.
-- [ ] O alerta tem link direto para os logs da execução.
-- [ ] Existem consultas salvas para: erros do dia, execuções por `data_ref` e mensagens na dead-letter.
-- [ ] Alertas configurados por Terraform.
+- [ ] Filtro de logs que encontra só os erros do job ingestao-externo
+- [ ] Política de alerta no Cloud Monitoring com canal de e-mail
+- [ ] Alerta testado com um erro provocado
 
-## Fora do escopo
-- Integração com Slack ou PagerDuty.
-- Plantão (on-call).
+## Passo a passo
+Siga o card COL-024 na Fase 8 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-025 Controles de custo
 <!-- fase: 8 | pontos: 3 -->
-**Fase 8 · Operação** · Estimativa: **3 pontos**
-Depende de: COL-008
+**Fase 8 · Qualidade, observabilidade, custos e incidentes** · História · **3 pontos**
 
 ## História de usuário
-Como responsável pelo orçamento, quero limites técnicos de gasto e visibilidade de custos, para que um erro não gere uma conta alta.
-
-## Contexto técnico
-- Cota personalizada de bytes consultados por dia no BigQuery (por projeto e por usuário).
-- `maximum_bytes_billed` nos jobs de consulta; `require_partition_filter` nas tabelas grandes.
-- Exportação do faturamento para um dataset no BigQuery e consulta de custo por label.
-- Ciclo de vida no bucket de landing e expiração de tabelas em dev.
+Como time, queremos limites que impeçam que uma consulta acidental consuma os créditos do projeto.
 
 ## Critérios de aceite
-- [ ] Uma consulta que excede a cota diária é bloqueada pelo BigQuery.
-- [ ] Uma consulta sem filtro de partição em tabela grande é recusada.
-- [ ] Existe uma consulta que mostra o custo por `ambiente` e por serviço.
-- [ ] `docs/custos.md` lista os recursos que cobram mesmo parados e como desligá-los.
+- [ ] Cotas diárias de consulta do BigQuery por projeto e por usuário
+- [ ] Limite de bytes faturados nas execuções do Dataform e da DAG
+- [ ] Consulta de investigação de custos salva
+- [ ] Expiração automática de partições antigas em dev
 
-## Fora do escopo
-- Desligamento automático por budget (Cloud Function de corte de faturamento).
-- Reservas de capacidade do BigQuery.
+## Passo a passo
+Siga o card COL-025 na Fase 8 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-026 Incidente simulado
-<!-- fase: 8 | pontos: 2 -->
-**Fase 8 · Operação** · Estimativa: **2 pontos**
-Depende de: COL-023, COL-024
+<!-- fase: 8 | pontos: 3 -->
+**Fase 8 · Qualidade, observabilidade, custos e incidentes** · Spike · **3 pontos**
 
 ## História de usuário
-Como membro do time, quero treinar a resposta a um incidente, para saber agir com calma quando um problema real acontecer.
-
-## Contexto técnico
-- Cenário: arquivo de vendas corrompido chega na landing e o painel do dia fica errado.
-- Seguir o runbook: detectar, comunicar, conter, corrigir, reprocessar (backfill) e verificar.
-- Pós-incidente sem culpados (postmortem blameless) em `docs/incidentes/`.
+Como time, queremos treinar a resposta a um incidente antes que um aconteça de verdade.
 
 ## Critérios de aceite
-- [ ] O incidente foi detectado por alerta, não por acaso.
-- [ ] Os dados da data afetada foram reprocessados e conferidos.
-- [ ] O postmortem tem linha do tempo, causa raiz, impacto e pelo menos 2 ações de melhoria viradas em cards.
+- [ ] Um defeito injetado de propósito que quebra o painel
+- [ ] Comunicação de incidente escrita no canal
+- [ ] Correção, reprocessamento e validação
+- [ ] Postmortem sem culpados com ações preventivas
 
-## Fora do escopo
-- Incidentes de segurança.
+## Passo a passo
+Siga o card COL-026 na Fase 8 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-027 Revisão de acessos
-<!-- fase: 9 | pontos: 2 -->
-**Fase 9 · Segurança e governança** · Estimativa: **2 pontos**
-Depende de: COL-022
+<!-- fase: 9 | pontos: 3 -->
+**Fase 9 · Segurança, acessos e LGPD** · História · **3 pontos**
 
 ## História de usuário
-Como responsável pela segurança, quero revisar quem acessa o quê, para garantir o menor privilégio possível.
-
-## Contexto técnico
-- Inventário de papéis IAM por projeto, dataset e bucket.
-- Recomendações do IAM Recommender para papéis não usados.
-- Matriz de acessos em `docs/acessos.md` (quem, qual papel, onde, por quê).
+Como time, queremos que cada pessoa e cada service account tenha só o acesso de que precisa, para reduzir o estrago de qualquer erro ou vazamento.
 
 ## Critérios de aceite
-- [ ] Nenhuma service account tem papel básico (`owner`, `editor`, `viewer`) no projeto.
-- [ ] Toda permissão na matriz tem justificativa.
-- [ ] As recomendações aceitas foram aplicadas por Terraform.
-- [ ] Nenhuma chave de service account existe nos dois projetos.
+- [ ] Uma segunda conta Google de teste, no papel de analista, dentro de um grupo
+- [ ] Acessos concedidos ao grupo, pelo Terraform, nunca a pessoas
+- [ ] Nenhuma service account com papéis básicos (Owner, Editor, Viewer)
+- [ ] Teste mostrando que a analista lê a refined, mas não a raw
 
-## Fora do escopo
-- Políticas de organização (Organization Policies).
-- Dados pessoais (COL-028).
+## Passo a passo
+Siga o card COL-027 na Fase 9 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-028 Clientes com dados pessoais
 <!-- fase: 9 | pontos: 5 -->
-**Fase 9 · Segurança e governança** · Estimativa: **5 pontos**
-Depende de: COL-017
+**Fase 9 · Segurança, acessos e LGPD** · História · **5 pontos**
 
 ## História de usuário
-Como encarregado de dados pessoais (DPO), quero que CPF, e-mail e telefone dos clientes fiquem protegidos, para cumprir a LGPD.
-
-## Contexto técnico
-- Taxonomia de policy tags (Dataplex/Data Catalog) com a tag `dado_pessoal`, aplicada às colunas sensíveis na trusted.
-- Mascaramento dinâmico de dados (ex.: hash ou nulo) para quem não tem o papel de leitor fino.
-- Pseudonimização: `dim_cliente` usa chave derivada por hash com sal guardado no Secret Manager.
-- Retenção definida para dados pessoais nas camadas raw.
+Como time de marketing, queremos analisar o comportamento dos clientes, sem que isso exponha dados pessoais além do necessário.
 
 ## Critérios de aceite
-- [ ] Um usuário sem permissão vê as colunas sensíveis mascaradas.
-- [ ] `refined` não tem CPF, e-mail ou telefone em texto aberto.
-- [ ] O sal não aparece no código nem nos logs.
-- [ ] `docs/lgpd.md` lista os dados pessoais, onde estão, quem acessa e por quanto tempo ficam guardados.
+- [ ] O gerador passa a criar clientes fictícios com nome, CPF de formato válido, telefone, cidade e data de nascimento, e vendas com id de cliente
+- [ ] Campos classificados quanto à LGPD antes de qualquer modelagem
+- [ ] trusted.clientes com uma chave pseudonimizada; refined.dim_cliente sem identificadores diretos (faixa etária no lugar da data de nascimento)
 
-## Fora do escopo
-- Atendimento a pedidos de titulares (exclusão, portabilidade).
-- Descoberta automática de dados sensíveis (Sensitive Data Protection).
+## Passo a passo
+Siga o card COL-028 na Fase 9 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-029 Acesso do marketing
-<!-- fase: 9 | pontos: 3 -->
-**Fase 9 · Segurança e governança** · Estimativa: **3 pontos**
-Depende de: COL-028
+<!-- fase: 9 | pontos: 5 -->
+**Fase 9 · Segurança, acessos e LGPD** · História · **5 pontos**
 
 ## História de usuário
-Como analista de marketing, quero consultar vendas e clientes de forma agregada, para planejar campanhas sem ver dados pessoais.
-
-## Contexto técnico
-- Dataset `compartilhado_marketing` com views autorizadas (authorized views) sobre a refined.
-- Papel de leitor só nesse dataset, concedido a um grupo ou usuário de teste.
-- Opcional: segurança por linha (row-level security) por região.
+Como time de marketing, queremos consultar clientes e vendas com segurança, vendo só o que a nossa finalidade permite.
 
 ## Critérios de aceite
-- [ ] O usuário de marketing consulta as views, mas recebe erro de acesso negado ao tentar ler `refined` ou `trusted` direto.
-- [ ] Nenhuma view expõe dado pessoal.
-- [ ] Permissões criadas por Terraform e registradas na matriz de acessos.
+- [ ] Policy tag de dado pessoal aplicada às colunas de CPF e telefone na trusted
+- [ ] Política de linha: o grupo de teste vê apenas a região Sul em uma tabela de vendas
+- [ ] Evidência dos testes registrada no card
+- [ ] Consultas da conta de teste encontradas nos logs de auditoria
 
-## Fora do escopo
-- Painel do marketing.
-- Exportação de dados para ferramentas externas.
+## Passo a passo
+Siga o card COL-029 na Fase 9 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
-# COL-030 Painel no Looker Studio
-<!-- fase: 10 | pontos: 3 -->
-**Fase 10 · Entrega** · Estimativa: **3 pontos**
-Depende de: COL-019, COL-021
+# COL-030 Painel de vendas no Looker Studio
+<!-- fase: 10 | pontos: 5 -->
+**Fase 10 · Painel, entrega e encerramento** · História · **5 pontos**
 
 ## História de usuário
-Como gerente regional, quero um painel com vendas diárias e ruptura por loja, para acompanhar a operação sem escrever SQL.
-
-## Contexto técnico
-- Fontes de dados: `refined.agg_vendas_diarias_loja` e `refined.agg_ruptura_diaria`.
-- Páginas: visão geral, vendas por loja, ruptura por loja e produto.
-- Filtros de data, região e loja; intervalo padrão = ontem.
-- Credencial da fonte de dados: escolher entre "dono" e "visualizador" e registrar o motivo (impacta segurança e custo).
+Como diretoria, queremos um painel diário de vendas e ruptura, para decidir com um único número.
 
 ## Critérios de aceite
-- [ ] Os números do painel batem com consultas diretas no BigQuery para a mesma data.
-- [ ] O painel carrega com filtro de partição (verificado no histórico de jobs do BigQuery).
-- [ ] O compartilhamento é restrito a pessoas específicas.
+- [ ] Fontes de dados ligadas às tabelas agregadas da refined, não à fato
+- [ ] Indicadores de faturamento, pedidos e ticket médio, evolução diária, ranking de lojas, faturamento por categoria e ruptura por loja
+- [ ] Filtro de período e de região
+- [ ] Compartilhado com a conta de teste, respeitando as permissões do BigQuery
 
-## Fora do escopo
-- Looker (versão paga) e modelos LookML.
-- Painéis para o app de delivery.
+## Passo a passo
+Siga o card COL-030 na Fase 10 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-031 Runbook e documentação
 <!-- fase: 10 | pontos: 3 -->
-**Fase 10 · Entrega** · Estimativa: **3 pontos**
-Depende de: COL-026
+**Fase 10 · Painel, entrega e encerramento** · História · **3 pontos**
 
 ## História de usuário
-Como pessoa nova no time, quero documentação clara da plataforma, para operar e evoluir o projeto sem depender de quem o construiu.
-
-## Contexto técnico
-- README com visão geral, diagrama da arquitetura e como rodar em dev.
-- Runbook em `docs/runbook.md`: falha de ingestão, falha de Dataform, reprocessamento, rotação de segredo.
-- Dicionário de dados gerado a partir das descrições do Dataform.
-- Índice dos ADRs.
+Como time, queremos que qualquer pessoa consiga operar a plataforma sem depender de quem a construiu.
 
 ## Critérios de aceite
-- [ ] Uma pessoa que não participou consegue reprocessar uma data seguindo só o runbook (teste de leitura).
-- [ ] Cada falha conhecida do runbook tem sintoma, causa provável, passos e como confirmar a correção.
-- [ ] Todos os links da documentação funcionam.
+- [ ] README com visão geral e como rodar localmente
+- [ ] Diagrama de arquitetura em docs/
+- [ ] Dicionário de dados das tabelas trusted e refined
+- [ ] Runbook: o que fazer em cada alerta, como reprocessar e onde ficam acessos e segredos
+- [ ] Registro das decisões de arquitetura
 
-## Fora do escopo
-- Site de documentação publicado.
+## Passo a passo
+Siga o card COL-031 na Fase 10 do guia do Projeto Colheita (prompts, checkpoints e rotina).
 
 ---
 
 # COL-032 Review, retro e encerramento
-<!-- fase: 10 | pontos: 2 -->
-**Fase 10 · Entrega** · Estimativa: **2 pontos**
-Depende de: COL-030, COL-031
+<!-- fase: 10 | pontos: 3 -->
+**Fase 10 · Painel, entrega e encerramento** · Chore · **3 pontos**
 
 ## História de usuário
-Como membro do time, quero apresentar o resultado, refletir sobre o processo e desligar o que não for mais usado, para encerrar o projeto com aprendizado e sem custos esquecidos.
-
-## Contexto técnico
-- Review: demonstração do painel e do pipeline de ponta a ponta.
-- Retro: o que funcionou, o que não funcionou, o que eu faria diferente.
-- Encerramento (teardown): `terraform destroy` do que não ficará ativo, começando pelo Airflow gerenciado.
+Como time, queremos fechar o projeto com aprendizado registrado e sem recursos esquecidos gerando custo.
 
 ## Critérios de aceite
-- [ ] A demo foi gravada ou registrada em `docs/review.md`.
-- [ ] A retro tem pelo menos 3 aprendizados e 3 melhorias.
-- [ ] O faturamento dos 3 dias seguintes ao encerramento está próximo de zero.
-- [ ] O custo total do projeto foi calculado e registrado.
+- [ ] Review final gravada, focada no valor para o negócio
+- [ ] Retrospectiva do projeto inteiro
+- [ ] Versão do projeto pronta para portfólio, sem segredos
+- [ ] Todos os recursos destruídos ou encerrados, e faturamento conferido
 
-## Fora do escopo
-- Novas funcionalidades.
+## Passo a passo
+Siga o card COL-032 na Fase 10 do guia do Projeto Colheita (prompts, checkpoints e rotina).
