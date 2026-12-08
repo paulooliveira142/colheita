@@ -25,6 +25,9 @@ resource "google_storage_bucket" "landing" {
     }
   }
 
+  # Cria o bucket só depois de as APIs estarem ligadas.
+  depends_on = [google_project_service.apis]
+
   # Regra do Terraform: qualquer plan que tente apagar este bucket falha.
   # Para apagar de propósito, remova este bloco em um PR revisado.
   lifecycle {

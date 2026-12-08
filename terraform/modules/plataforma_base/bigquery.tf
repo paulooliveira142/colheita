@@ -11,6 +11,9 @@ resource "google_bigquery_dataset" "camadas" {
   # Proteção: o destroy falha se o dataset tiver tabelas.
   delete_contents_on_destroy = false
 
+  # Cria o bucket só depois de as APIs estarem ligadas.
+  depends_on = [google_project_service.apis]
+
   # Trava: qualquer plan que tente apagar um dataset falha (mesmo vazio).
   # Para apagar de propósito, remova este bloco em um PR revisado.
   lifecycle {

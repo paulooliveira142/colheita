@@ -23,9 +23,9 @@ terraform init
 terraform providers lock -platform=windows_amd64 -platform=linux_amd64
 terraform fmt -check -recursive ..\..
 terraform validate
-terraform plan -out=dev.tfplan
+terraform plan "-out=dev.tfplan"   # aspas: sem elas o PowerShell corta o argumento no ponto
 terraform apply dev.tfplan
-terraform plan                                  # deve mostrar "No changes."
+terraform plan                     # deve mostrar "No changes."
 ```
 
 **prd não é aplicado manualmente.** Fica para o CI/CD (COL-009), com aprovação.
