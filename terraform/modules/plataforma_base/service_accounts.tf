@@ -8,7 +8,7 @@ resource "google_service_account" "funcoes" {
   display_name = "${each.key} (${var.ambiente})"
   description  = each.value
 
-  # Cria o bucket só depois de as APIs estarem ligadas.
+  # Cria as service accounts só depois de as APIs estarem ligadas.
   depends_on = [google_project_service.apis]
 
   # Trava: recriar uma SA gera outra identidade e perde as permissões dela.
