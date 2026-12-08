@@ -10,4 +10,10 @@ resource "google_bigquery_dataset" "camadas" {
 
   # Proteção: o destroy falha se o dataset tiver tabelas.
   delete_contents_on_destroy = false
+
+  # Trava: qualquer plan que tente apagar um dataset falha (mesmo vazio).
+  # Para apagar de propósito, remova este bloco em um PR revisado.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
