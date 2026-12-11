@@ -15,7 +15,7 @@ resource "google_storage_bucket" "landing" {
   # Não apaga o bucket se ainda houver arquivos dentro.
   force_destroy = false
 
-  # Apaga objetos com mais de N dias (controle de custo).
+  # Regra do Cloud Storage: apaga objetos com mais de N dias (controle de custo).
   lifecycle_rule {
     condition {
       age = var.dias_retencao_landing
@@ -23,5 +23,14 @@ resource "google_storage_bucket" "landing" {
     action {
       type = "Delete"
     }
+  }
+
+  # Cria o bucket só depois de as APIs estarem ligadas.
+  depends_on = [google_project_service.apis]
+
+  # Regra do Terraform: qualquer plan que tente apagar este bucket falha.
+  # Para apagar de propósito, remova este bloco em um PR revisado.
+  lifecycle {
+    prevent_destroy = true
   }
 }
