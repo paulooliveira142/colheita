@@ -1,0 +1,95 @@
+# Gatilho: pr-validacao (evento: pull request para a main)
+# Objetivo: validar a mudança SEM alterar nada na nuvem.
+#   1. terraform fmt  -> formatação (só checa, não corrige)
+#   2. terraform validate em dev e prd -> sintaxe e referências
+#   3. terraform plan em dev -> mostra o que mudaria
+#   4. ruff + pytest -> só se existir código Python no repositório
+# Este build é o "check" obrigatório da main (ruleset do GitHub).
+
+serviceAccount: projects/colheita-dev-po14/serviceAccounts/sa-cloudbuild@colheita-dev-po14.iam.gserviceaccount.com
+
+options:
+  # Obrigatório quando o build usa uma service account própria.
+  logging: CLOUD_LOGGING_ONLY
+  env:
+    - TF_IN_AUTOMATION=1 # saída do Terraform sem dicas de "rode o próximo comando"
+    - TF_INPUT=0 # nunca parar esperando digitação
+
+timeout: 1200s
+
+steps:
+  # 1) Formatação: falha se algum .tf não estiver no padrão do terraform fmt.
+  - id: tf-fmt
+    name: hashicorp/terraform:1.17.2
+    dir: terraform
+    args: ["fmt", "-check", "-recursive", "-diff"]
+
+  # 2) Validação de prd sem backend: não toca no state de prd, só confere o código.
+  - id: tf-validate-prd
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/prd
+    entrypoint: sh
+    args:
+      - -c
+      - |
+        set -e
+        terraform init -backend=false -lockfile=readonly
+        terraform validate
+    waitFor: ["tf-fmt"]
+
+  # 3) Init em dev com o backend real (bucket de state de dev).
+  #    -lockfile=readonly: falha se o .terraform.lock.hcl versionado estiver desatualizado.
+  - id: tf-init-dev
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/dev
+    args: ["init", "-lockfile=readonly"]
+    waitFor: ["tf-fmt"]
+
+  - id: tf-validate-dev
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/dev
+    args: ["validate"]
+    waitFor: ["tf-init-dev"]
+
+  # 4) Plan em dev. Só lê; o resultado aparece no log do build.
+  #    -lock-timeout: espera até 5 min se outro build estiver usando o state.
+  - id: tf-plan-dev
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/dev
+    args: ["plan", "-lock-timeout=5m"]
+    waitFor: ["tf-validate-dev"]
+
+  # 5) Python: lint (ruff) e testes (pytest), só se houver arquivos .py.
+  #    Roda em paralelo com o Terraform (waitFor "-" = começa logo).
+  - id: python-lint-testes
+    name: python:3.12-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        arquivos_py=$$(find . -name "*.py" -not -path "./.git/*" -not -path "*/.venv/*" | head -n 1)
+        if [ -z "$$arquivos_py" ]; then
+          echo '{"etapa":"python","status":"pulado","motivo":"nenhum arquivo .py no repositorio"}'
+          exit 0
+        fi
+
+        pip install --quiet --disable-pip-version-check ruff pytest
+
+        echo '{"etapa":"ruff","status":"iniciando"}'
+        ruff check .
+        ruff format --check .
+
+        # Cada pasta com tests/ é um job independente: instala as dependências dele e testa.
+        status=0
+        for pasta_testes in $$(find . -type d -name tests -not -path "./.git/*" -not -path "*/.venv/*"); do
+          pasta=$$(dirname "$$pasta_testes")
+          echo "{\"etapa\":\"pytest\",\"pasta\":\"$$pasta\"}"
+          if [ -f "$$pasta/requirements.txt" ]; then
+            pip install --quiet --disable-pip-version-check -r "$$pasta/requirements.txt"
+          fi
+          # Código 5 do pytest = "nenhum teste encontrado"; não é erro.
+          (cd "$$pasta" && python -m pytest -q) || { rc=$$?; [ "$$rc" -eq 5 ] || status=1; }
+        done
+        exit $$status
+    waitFor: ["-"]

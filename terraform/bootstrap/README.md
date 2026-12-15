@@ -87,8 +87,9 @@ Esperado: `location: SOUTHAMERICA-EAST1`, `public_access_prevention: enforced`,
 ## Acesso
 
 - Nenhum acesso público (`allUsers` / `allAuthenticatedUsers`).
-- Quem roda Terraform precisa do papel **Storage Object Admin no bucket**,
-  e não no projeto inteiro. A `sa-cloudbuild` recebe esse papel quando for criada.
+- A `sa-cloudbuild` (de dev) acessa os dois buckets de state pelo papel
+  **Administrador do Storage no projeto**, concedido manualmente no COL-009
+  (veja `cloudbuild/README.md`).
 - O state guarda valores sensíveis em texto puro: nunca copie para o repositório.
 
 ## Emergência: voltar uma versão do state

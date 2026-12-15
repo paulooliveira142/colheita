@@ -1,0 +1,46 @@
+# Gatilho: prd-aplicar (invocação manual, sempre a partir da main)
+# A aprovação obrigatória é configurada no GATILHO ("Exigir aprovação"),
+# não neste arquivo: o build fica pendente até alguém com o papel
+# Cloud Build Approver aprovar no console.
+#
+# O build roda no projeto de dev, com a sa-cloudbuild de dev, que tem
+# papéis concedidos também no projeto de prd. O backend.tf de envs/prd
+# aponta para o bucket de state de prd.
+
+serviceAccount: projects/colheita-dev-po14/serviceAccounts/sa-cloudbuild@colheita-dev-po14.iam.gserviceaccount.com
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  env:
+    - TF_IN_AUTOMATION=1
+    - TF_INPUT=0
+
+timeout: 1800s
+
+steps:
+  # Trava de segurança: prd só é aplicado a partir da main.
+  - id: confere-branch
+    name: bash
+    args:
+      - -c
+      - |
+        if [ "$BRANCH_NAME" != "main" ]; then
+          echo '{"etapa":"confere-branch","status":"erro","motivo":"prd so pode ser aplicado a partir da main","branch":"'"$BRANCH_NAME"'"}'
+          exit 1
+        fi
+        echo '{"etapa":"confere-branch","status":"ok","commit":"'"$SHORT_SHA"'"}'
+
+  - id: tf-init-prd
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/prd
+    args: ["init", "-lockfile=readonly"]
+
+  - id: tf-plan-prd
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/prd
+    args: ["plan", "-lock-timeout=5m", "-out=prd.tfplan"]
+
+  - id: tf-apply-prd
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/prd
+    args: ["apply", "-lock-timeout=5m", "prd.tfplan"]
