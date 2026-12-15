@@ -39,7 +39,7 @@ variable "datasets" {
     raw_externo = "Camada raw: dados de fontes externas, exatamente como chegaram."
     raw_app     = "Camada raw: eventos do app de delivery, exatamente como chegaram."
     trusted     = "Camada trusted: dados limpos, tipados e sem duplicidade."
-    refined     = "Camada refined: fatos, dimensões e agregados prontos para consumo."
+    refined     = "Camada refined: fatos, dimensões e agregados prontos para consumo (teste da pipeline)."
   }
 }
 
