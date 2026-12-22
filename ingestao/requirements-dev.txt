@@ -1,0 +1,8 @@
+# Dependências de desenvolvimento e teste da pasta ingestao/
+# Versões fixas: o Faker muda os nomes gerados entre versões,
+# e a reprodutibilidade do gerador depende disso.
+faker==40.83.0
+pyarrow==26.0.1
+google-cloud-storage==3.18.2
+pytest==9.2.0
+ruff==0.17.8
