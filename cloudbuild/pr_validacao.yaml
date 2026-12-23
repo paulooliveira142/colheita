@@ -51,13 +51,47 @@ steps:
     args: ["validate"]
     waitFor: ["tf-init-dev"]
 
-  # 4) Plan em dev. Só lê; o resultado aparece no log do build.
-  #    -lock-timeout: espera até 5 min se outro build estiver usando o state.
-  - id: tf-plan-dev
-    name: hashicorp/terraform:1.17.2
-    dir: terraform/envs/dev
-    args: ["plan", "-lock-timeout=5m"]
-    waitFor: ["tf-validate-dev"]
+  # 4) Python: ruff + pytest, só se existir código Python no repositório.
+  - id: python-lint-testes
+    name: python:3.12-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        export PIP_ROOT_USER_ACTION=ignore  # contêiner descartável: root é ok
+
+        # -print -quit para no primeiro .py (o "head" quebrava com pipefail)
+        arquivo_py=$$(find . -name "*.py" -not -path "./.git/*" -not -path "*/.venv/*" -print -quit)
+        if [ -z "$$arquivo_py" ]; then
+          echo '{"etapa":"python","status":"pulado","motivo":"nenhum arquivo .py no repositorio"}'
+          exit 0
+        fi
+
+        pip install --quiet --disable-pip-version-check ruff pytest
+        # Dependências de desenvolvimento compartilhadas da pasta ingestao/
+        if [ -f ingestao/requirements-dev.txt ]; then
+          pip install --quiet --disable-pip-version-check -r ingestao/requirements-dev.txt
+        fi
+
+        echo '{"etapa":"ruff","status":"iniciando"}'
+        ruff check .
+        ruff format --check .
+
+        # Cada pasta com tests/ é testada separadamente, sempre a partir da raiz,
+        # porque os imports usam o caminho completo (ingestao.gerador...).
+        status=0
+        for pasta_testes in $$(find . -type d -name tests -not -path "./.git/*" -not -path "*/.venv/*"); do
+          pasta=$$(dirname "$$pasta_testes")
+          echo "{\"etapa\":\"pytest\",\"pasta\":\"$$pasta\"}"
+          if [ -f "$$pasta/requirements.txt" ]; then
+            pip install --quiet --disable-pip-version-check -r "$$pasta/requirements.txt"
+          fi
+          # Código 5 do pytest = "nenhum teste encontrado"; não é erro.
+          python -m pytest -q "$$pasta" || { rc=$$?; [ "$$rc" -eq 5 ] || status=1; }
+        done
+        exit $$status
+    waitFor: ["-"]
 
   # 5) Python: lint (ruff) e testes (pytest), só se houver arquivos .py.
   #    Roda em paralelo com o Terraform (waitFor "-" = começa logo).
