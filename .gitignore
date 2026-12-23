@@ -149,3 +149,5 @@ desktop.ini
 
 # macOS
 .DS_Store
+
+dados_gerados/

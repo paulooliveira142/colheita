@@ -115,10 +115,27 @@ gcloud config set auth/impersonate_service_account \
 
 ```bash
 python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r ingestao/requirements-dev.txt   # disponível a partir do COL-010
-pytest
+source .venv/bin/activate          # PowerShell: .\.venv\Scripts\Activate.ps1
+pip install -r ingestao/requirements-dev.txt
+python -m pytest ingestao          # sempre a partir da raiz do repositório
 ```
+
+Os testes e scripts rodam **a partir da raiz** e importam com o caminho completo (`ingestao.gerador...`). O botão ▷ do VS Code não funciona para esses arquivos.
+
+#### Gerador de dados fictícios (COL-010)
+
+```bash
+# Gera os arquivos em dados_gerados/ (pasta ignorada pelo Git)
+python -m ingestao.gerador.gerar_dados --data-inicial 2026-11-01 --data-final 2026-11-30
+
+# Mostra um exemplo de cada defeito proposital
+python -m ingestao.gerador.inspecionar
+
+# Gera e envia para gs://colheita-dev-po14-landing (usa ADC, sem chave)
+python -m ingestao.gerador.gerar_dados --data-inicial 2026-11-01 --data-final 2026-11-30 --enviar
+```
+
+Opções: `--semente` (padrão 42), `--saida` (padrão `dados_gerados`), `--dia-sem-arquivo AAAA-MM-DD`, `--bucket` e `--projeto`. A mesma semente gera os mesmos arquivos. Os defeitos propositais estão documentados no topo de `ingestao/gerador/gerar_dados.py`.
 
 ### 4. Terraform (infraestrutura)
 
