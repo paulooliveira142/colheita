@@ -60,6 +60,7 @@ steps:
     waitFor: ["tf-validate-dev"]
 
   # 5) Python: ruff + pytest, só se existir código Python no repositório.
+  #    Roda em paralelo com o Terraform (waitFor "-" = começa logo).
   - id: python-lint-testes
     name: python:3.12-slim
     entrypoint: bash
