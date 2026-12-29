@@ -171,6 +171,7 @@ Como time de dados, queremos dados sintéticos realistas, com defeitos conhecido
 - [ ] Recebe data inicial e final, com semente fixa para resultados reproduzíveis
 - [ ] Inclui defeitos de propósito: itens duplicados, SKUs com espaço e letra minúscula, valores nulos, cancelamentos que chegam dias depois e, opcionalmente, um dia sem arquivo
 - [ ] Envia os arquivos para a landing no padrão estoque/AAAA-MM-DD/ e vendas/AAAA-MM-DD/
+- [ ] Lojas com estado (UF) e região do país (várias na região Sul); cadastros lojas.csv e produtos.csv enviados uma vez para cadastros/lojas/ e cadastros/produtos/
 
 ## Fora do escopo
 - Dados de clientes (chegam na Fase 9).
@@ -210,6 +211,7 @@ Como analista, quero os itens vendidos de cada dia no BigQuery, para construir o
 - [ ] Parquet do dia carregado em raw_vendas.itens_pedido, particionada pela data do arquivo
 - [ ] Todas as versões de cada item são mantidas na raw (deduplicação acontece na trusted)
 - [ ] Mesmo padrão de idempotência, logs e testes do card de estoque
+- [ ] Cadastros de lojas e produtos carregados (tabela inteira, idempotente) em raw_vendas.lojas e raw_vendas.produtos
 
 ## Passo a passo
 Siga o card COL-012 na Fase 4 do guia do Projeto Colheita (prompts, checkpoints e rotina).
@@ -229,6 +231,7 @@ Como analista, quero o clima diário de cada cidade com loja e os feriados nacio
 - [ ] Grava JSON Lines na landing (externo/clima/AAAA-MM-DD/ e externo/feriados/AAAA/) e carrega em raw_externo
 - [ ] Reexecutar a mesma data não duplica dados
 - [ ] Respostas 429 e 5xx são repetidas com espera crescente
+- [ ] Repositório colheita do Artifact Registry (southamerica-east1) criado pelo Terraform, com a imagem do job; cidades lidas de raw_vendas.lojas
 - [ ] Ao terminar, publica um resumo no canal de alertas, usando um webhook guardado no Secret Manager
 
 ## Passo a passo
@@ -336,6 +339,7 @@ Como analista, quero tabelas agregadas para o painel, para que ele seja rápido 
 ## Critérios de aceite
 - [ ] refined.vendas_diarias_loja: uma linha por data, loja e categoria, sem cancelados
 - [ ] refined.ruptura_diaria: uma linha por data e loja
+- [ ] As duas tabelas trazem estado e regiao da loja (usadas no filtro do painel e na política de linha)
 - [ ] Totais batem com a fato no mesmo período
 - [ ] Configuração de release do Dataform pronta para a orquestração
 
@@ -372,7 +376,7 @@ Como diretoria, queremos os dados de ontem prontos todo dia às 7h, sem ninguém
 - [ ] Roda todo dia às 4h, horário de Brasília, processando o dia anterior
 - [ ] Espera os arquivos de estoque e vendas até as 6h; depois disso, falha e avisa
 - [ ] Carrega a raw com os carregadores da Fase 4, executa o job ingestao-externo e dispara a release do Dataform, esperando cada etapa terminar
-- [ ] Checa o volume do dia ao final
+- [ ] Checagem simples de volume ao final (o COL-023 a substitui pelos testes completos)
 - [ ] Em falha, avisa no canal de alertas com DAG, task, data e link do log; em sucesso, manda um resumo
 - [ ] catchup desligado, retentativas com espera e reprocessamento seguro de qualquer data
 
@@ -410,6 +414,7 @@ Como analista, quero ser avisada quando o dado estiver errado, e não só quando
 - [ ] Testes de atualidade, volume (comparado à média dos 7 dias anteriores), unicidade, completude e validade nas tabelas principais
 - [ ] Os testes rodam todo dia, dentro da DAG
 - [ ] Uma falha de qualidade gera alerta, como uma falha técnica
+- [ ] Substitui a checagem simples de volume do COL-021, sem duplicá-la
 
 ## Passo a passo
 Siga o card COL-023 na Fase 8 do guia do Projeto Colheita (prompts, checkpoints e rotina).
@@ -498,6 +503,7 @@ Como time de marketing, queremos analisar o comportamento dos clientes, sem que 
 - [ ] O gerador passa a criar clientes fictícios com nome, CPF de formato válido, telefone, cidade e data de nascimento, e vendas com id de cliente
 - [ ] Campos classificados quanto à LGPD antes de qualquer modelagem
 - [ ] trusted.clientes com uma chave pseudonimizada; refined.dim_cliente sem identificadores diretos (faixa etária no lugar da data de nascimento)
+- [ ] Schema e carregador de raw_vendas.itens_pedido aceitam a coluna nova de id do cliente, e os dias já carregados são reprocessados
 
 ## Passo a passo
 Siga o card COL-028 na Fase 9 do guia do Projeto Colheita (prompts, checkpoints e rotina).
