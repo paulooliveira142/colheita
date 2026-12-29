@@ -137,6 +137,15 @@ python -m ingestao.gerador.gerar_dados --data-inicial 2026-11-01 --data-final 20
 
 Opções: `--semente` (padrão 42), `--saida` (padrão `dados_gerados`), `--dia-sem-arquivo AAAA-MM-DD`, `--bucket` e `--projeto`. A mesma semente gera os mesmos arquivos. Os defeitos propositais estão documentados no topo de `ingestao/gerador/gerar_dados.py`.
 
+#### Carregador de estoque (COL-011)
+
+```bash
+# Carrega UM dia da landing em raw_estoque.posicao_diaria (usa ADC, sem chave)
+python -m ingestao.carregadores.estoque --data 2026-11-01 --ambiente dev
+```
+
+Rodar de novo a mesma data **substitui** a partição do dia, sem duplicar. A carga falha, sem alterar a tabela, se o arquivo não existir, vier com cabeçalho ou data errados ou tiver menos de 1.000 linhas. A tabela é criada pelo próprio carregador na primeira execução.
+
 ### 4. Terraform (infraestrutura)
 
 ```bash
