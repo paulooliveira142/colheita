@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import math
 import sys
 import time
 from collections.abc import Callable
@@ -33,9 +34,18 @@ from ingestao.carregadores.comum import ErroCarga
 logger = logging.getLogger("carregador_cadastros")
 
 
+def numero_float(valor: str) -> float:
+    """Converte para float. Recusa "nan" e "inf", que o Python aceita."""
+    numero = float(valor)
+    if not math.isfinite(numero):
+        raise ValueError(valor)
+    return numero
+
+
 def texto_decimal(valor: str) -> str:
     """Confere se é decimal e mantém como texto, para não perder centavos."""
-    Decimal(valor)
+    if not Decimal(valor).is_finite():
+        raise ValueError(valor)
     return valor
 
 
@@ -66,7 +76,7 @@ CADASTROS = {
             bigquery.SchemaField("latitude", "FLOAT", description="Graus decimais"),
             bigquery.SchemaField("longitude", "FLOAT", description="Graus decimais"),
         ],
-        conversores={"latitude": float, "longitude": float},
+        conversores={"latitude": numero_float, "longitude": numero_float},
     ),
     "produtos": Cadastro(
         tabela="raw_vendas.produtos",

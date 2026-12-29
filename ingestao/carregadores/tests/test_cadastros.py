@@ -7,6 +7,7 @@ import json
 from unittest.mock import MagicMock
 
 import pytest
+from google.api_core.exceptions import BadRequest
 
 from ingestao.carregadores import cadastros
 from ingestao.carregadores.cadastros import CADASTROS, carregar_cadastro, main
@@ -97,6 +98,16 @@ def test_converte_numeros_e_preenche_controle(bq):
             montar_csv("lojas", 40, "L99;Loja;Curitiba;PR;Sul;norte;-49.2\n"),
             "latitude não é número",
         ),
+        (
+            "lojas",
+            montar_csv("lojas", 40, "L99;Loja;Curitiba;PR;Sul;nan;-49.2\n"),
+            "latitude não é número",
+        ),
+        (
+            "produtos",
+            montar_csv("produtos", 500, "SAB1;Arroz;mercearia;X;NaN\n"),
+            "preco não é número",
+        ),
     ],
 )
 def test_arquivo_invalido_falha_sem_alterar_a_tabela(bq, nome, conteudo, mensagem):
@@ -136,3 +147,14 @@ def test_main_devolve_1_se_um_falhar_mas_tenta_o_outro(monkeypatch, capsys, bq):
 
     logs = [json.loads(linha) for linha in capsys.readouterr().out.splitlines()]
     assert [log["severity"] for log in logs] == ["ERROR", "INFO"]
+
+
+def test_main_devolve_1_quando_o_bigquery_recusa(monkeypatch, capsys, bq):
+    bq.load_table_from_json.side_effect = None
+    bq.load_table_from_json.return_value.result.side_effect = BadRequest("recusado")
+
+    assert rodar_main(monkeypatch, landing(), bq, "--cadastro", "lojas") == 1
+
+    log = json.loads(capsys.readouterr().out)
+    assert log["severity"] == "ERROR"
+    assert log["tipo_erro"] == "BadRequest"
