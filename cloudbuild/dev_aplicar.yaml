@@ -1,0 +1,31 @@
+# Gatilho: dev-aplicar (evento: push na main, ou seja, depois do merge do PR)
+# Objetivo: aplicar o Terraform em dev automaticamente.
+# O plan é salvo em arquivo e o apply usa exatamente esse plan:
+# o que aparece no log é o que é aplicado.
+
+serviceAccount: projects/colheita-dev-po14/serviceAccounts/sa-cloudbuild@colheita-dev-po14.iam.gserviceaccount.com
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  env:
+    - TF_IN_AUTOMATION=1
+    - TF_INPUT=0
+
+timeout: 1800s
+
+steps:
+  - id: tf-init-dev
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/dev
+    args: ["init", "-lockfile=readonly"]
+
+  - id: tf-plan-dev
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/dev
+    args: ["plan", "-lock-timeout=5m", "-out=dev.tfplan"]
+
+  # Aplica o plan salvo. Se nada mudou, o Terraform informa "No changes" (idempotente).
+  - id: tf-apply-dev
+    name: hashicorp/terraform:1.17.2
+    dir: terraform/envs/dev
+    args: ["apply", "-lock-timeout=5m", "dev.tfplan"]
