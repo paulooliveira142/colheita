@@ -6,7 +6,7 @@ Versões fixadas: **Terraform 1.17.2** e **provider hashicorp/google 8.12.0**.
 terraform/
 ├── bootstrap/                  # COL-007: bucket de state (criado com gcloud)
 ├── modules/
-│   └── plataforma_base/        # módulo reutilizável: landing, datasets, service accounts
+│   └── plataforma_base/        # módulo reutilizável: landing, datasets, service accounts, segredo, imagens e permissões
 └── envs/
     ├── dev/                    # colheita-dev-po14 (state em envs/dev)
     └── prd/                    # colheita-prd-po14 (state em envs/prd)

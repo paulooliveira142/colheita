@@ -3,12 +3,19 @@
 ## Por que isto é uma exceção manual
 
 Regra do projeto: toda infraestrutura é criada pelo Terraform.
-Os buckets de state são a única exceção. O Terraform precisa do bucket
+Os buckets de state são a primeira exceção. O Terraform precisa do bucket
 para guardar o próprio state antes de criar qualquer recurso
 (problema do ovo e da galinha). Por isso eles são criados uma única vez,
 fora do Terraform, com os comandos abaixo.
 
 **Nenhum arquivo `.tf` deve declarar estes buckets.**
+
+Outras exceções manuais do projeto:
+
+- Papéis da `sa-cloudbuild` (COL-009): veja `cloudbuild/README.md`.
+- Valor do segredo `webhook-alertas` (COL-013): o Terraform cria o segredo vazio e
+  a URL do webhook é cadastrada à mão em **Segurança › Secret Manager › Nova versão**.
+  Se passasse pelo Terraform, a URL ficaria em texto puro no state.
 
 ## O que existe
 

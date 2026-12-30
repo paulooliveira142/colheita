@@ -1,4 +1,4 @@
-# Uma service account por função. Ainda SEM papéis (IAM vem em card próprio).
+# Uma service account por função. Os papéis ficam nos arquivos iam_*.tf.
 # Service accounts não aceitam labels.
 resource "google_service_account" "funcoes" {
   for_each = var.service_accounts
