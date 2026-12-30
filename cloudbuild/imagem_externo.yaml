@@ -1,0 +1,27 @@
+# Disparo manual, com "gcloud builds submit" (comando em ingestao/jobs/externo/README.md)
+# Objetivo: construir a imagem do job ingestao-externo e guardar no Artifact Registry.
+
+serviceAccount: projects/colheita-dev-po14/serviceAccounts/sa-cloudbuild@colheita-dev-po14.iam.gserviceaccount.com
+
+options:
+  # Obrigatório quando o build usa uma service account própria.
+  logging: CLOUD_LOGGING_ONLY
+
+substitutions:
+  _IMAGEM: southamerica-east1-docker.pkg.dev/colheita-dev-po14/colheita/ingestao-externo
+  _TAG: teste # no comando, passe o código do commit
+
+timeout: 600s
+
+steps:
+  - id: construir-imagem
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --tag=${_IMAGEM}:${_TAG}
+      - --file=ingestao/jobs/externo/Dockerfile
+      - .
+
+# Envia a imagem para o Artifact Registry no fim do build
+images:
+  - ${_IMAGEM}:${_TAG}

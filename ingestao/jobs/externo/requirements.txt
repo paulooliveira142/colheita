@@ -1,0 +1,5 @@
+# Dependências do job ingestao-externo (as que vão na imagem Docker).
+# As versões do Google são as mesmas de ingestao/requirements-dev.txt.
+google-cloud-bigquery==3.47.2
+google-cloud-storage==3.18.2
+requests==2.34.2

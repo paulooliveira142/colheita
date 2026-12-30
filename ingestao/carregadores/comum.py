@@ -133,13 +133,17 @@ def validar_minimo(quantidade: int, minimo: int) -> None:
 # ---------- BigQuery ----------
 
 
-def particionamento(coluna: str | None) -> bigquery.TimePartitioning | None:
-    """Partição por dia na coluna informada; sem coluna, tabela sem partição."""
+POR_DIA = bigquery.TimePartitioningType.DAY
+POR_ANO = bigquery.TimePartitioningType.YEAR
+
+
+def particionamento(
+    coluna: str | None, tipo: str = POR_DIA
+) -> bigquery.TimePartitioning | None:
+    """Partição na coluna informada; sem coluna, tabela sem partição."""
     if coluna is None:
         return None
-    return bigquery.TimePartitioning(
-        type_=bigquery.TimePartitioningType.DAY, field=coluna
-    )
+    return bigquery.TimePartitioning(type_=tipo, field=coluna)
 
 
 def garantir_tabela(
@@ -149,18 +153,22 @@ def garantir_tabela(
     descricao: str,
     ambiente: str,
     coluna_particao: str | None = None,
+    tipo_particao: str = POR_DIA,
 ) -> None:
     """Cria a tabela na primeira vez; depois não faz nada."""
     definicao = bigquery.Table(tabela, schema=schema)
     if coluna_particao:
-        definicao.time_partitioning = particionamento(coluna_particao)
+        definicao.time_partitioning = particionamento(coluna_particao, tipo_particao)
     definicao.description = descricao
     definicao.labels = {"time": "dados", "projeto": "colheita", "ambiente": ambiente}
     cliente.create_table(definicao, exists_ok=True)
 
 
 def configurar_carga(
-    schema: list[bigquery.SchemaField], card: str, coluna_particao: str | None = None
+    schema: list[bigquery.SchemaField],
+    card: str,
+    coluna_particao: str | None = None,
+    tipo_particao: str = POR_DIA,
 ) -> bigquery.LoadJobConfig:
     """Configuração comum: WRITE_TRUNCATE troca o conteúdo do destino, não soma."""
     configuracao = bigquery.LoadJobConfig(
@@ -170,7 +178,7 @@ def configurar_carga(
         labels={"time": "dados", "projeto": "colheita", "card": card},
     )
     if coluna_particao:
-        configuracao.time_partitioning = particionamento(coluna_particao)
+        configuracao.time_partitioning = particionamento(coluna_particao, tipo_particao)
     return configuracao
 
 

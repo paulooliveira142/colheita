@@ -19,7 +19,13 @@ Rode sempre a partir da raiz do repositório, com a venv ativa e o login feito
 - `itens_pedido` guarda todas as versões de cada item (pago e, depois,
   cancelado). A versão mais recente é escolhida na trusted (COL-017).
 
-O que é comum aos três fica em `carregadores/comum.py`.
+O que é comum aos três e aos jobs fica em `carregadores/comum.py`.
+
+## Jobs do Cloud Run
+
+| Job | O que faz | Documentação |
+|---|---|---|
+| `ingestao-externo` | Clima e feriados em `raw_externo` | [`jobs/externo/README.md`](jobs/externo/README.md) |
 
 ## Testes
 
