@@ -8,6 +8,9 @@ Pipelines de CI/CD do repositório `colheita` (card COL-009).
 | `dev_aplicar.yaml` | `dev-aplicar` | Push na `main` (merge) | plan e apply em dev |
 | `prd_aplicar.yaml` | `prd-aplicar` | Manual, com aprovação obrigatória | plan e apply em prd |
 
+`imagem_externo.yaml` não tem gatilho: constrói a imagem do job `ingestao-externo` quando
+você roda `gcloud builds submit` (comando em `ingestao/jobs/externo/README.md`).
+
 Todos os gatilhos ficam no projeto `colheita-dev-po14`, região `southamerica-east1`,
 e usam a service account `sa-cloudbuild@colheita-dev-po14.iam.gserviceaccount.com`.
 Nenhuma chave JSON é usada: o Terraform se autentica pela identidade do próprio build.

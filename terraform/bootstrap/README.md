@@ -16,6 +16,8 @@ Outras exceções manuais do projeto:
 - Valor do segredo `webhook-alertas` (COL-013): o Terraform cria o segredo vazio e
   a URL do webhook é cadastrada à mão em **Segurança › Secret Manager › Nova versão**.
   Se passasse pelo Terraform, a URL ficaria em texto puro no state.
+- Cloud Run job `ingestao-externo` (COL-013): publicado com `gcloud`
+  (veja `ingestao/jobs/externo/README.md`).
 
 ## O que existe
 
