@@ -44,7 +44,7 @@ variable "datasets" {
 }
 
 variable "service_accounts" {
-  description = "Service accounts: account_id => descrição. Criadas sem nenhuma permissão."
+  description = "Service accounts: account_id => descrição. Os papéis ficam nos arquivos iam_*.tf."
   type        = map(string)
   default = {
     sa-ingestao   = "Executa os jobs de ingestão (Cloud Run)."
